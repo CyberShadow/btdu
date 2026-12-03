@@ -322,7 +322,7 @@
 
         # Define static builds for supported architectures
         # ARM musl support requires patched LDC druntime (see ci/patches/)
-        staticBuilds = pkgs.lib.optionalAttrs pkgs.stdenv.isLinux (
+        staticBuilds = pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux (
           pkgs.lib.optionalAttrs (system == "x86_64-linux") {
             btdu-static-x86_64 = mkStaticBuild {
               crossPkgs = pkgs.pkgsCross.musl64;
@@ -363,7 +363,7 @@
 
         # Integration tests as checks (only on Linux systems)
         # Uses btduDebug build with -debug=check for extra assertions
-        checks = pkgs.lib.optionalAttrs pkgs.stdenv.isLinux {
+        checks = pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
           inherit unittests;
           integration = import ./ci/tests/nixos-test.nix {
             inherit (pkgs) lib;
