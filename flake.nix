@@ -459,7 +459,7 @@
             wantedBy = [ "timers.target" ];
 
             timerConfig = {
-              OnCalendar = cfg.timerOnCalendar;
+              OnCalendar = fsCfg.timerOnCalendar;
               Persistent = true;
               RandomizedDelaySec = "5min";
             };
@@ -485,7 +485,7 @@
             timerOnCalendar = mkOption {
               type = types.str;
               default = "*-*-* 00:00:00 UTC";
-              description = "Systemd calendar expression for when to run the scans.";
+              description = "Systemd calendar expression for when to run the scans, unless overridden per filesystem.";
             };
 
             filesystems = mkOption {
@@ -494,6 +494,16 @@
                   mountpoint = mkOption {
                     type = types.str;
                     description = "Path to the btrfs mountpoint (must be mounted with subvol=/ or subvolid=5).";
+                  };
+
+                  timerOnCalendar = mkOption {
+                    type = types.str;
+                    default = cfg.timerOnCalendar;
+                    defaultText = literalExpression "config.services.btdu.timerOnCalendar";
+                    description = ''
+                      Systemd calendar expression for when to scan this filesystem,
+                      e.g. less often than the others if a scan takes long.
+                    '';
                   };
 
                   maxSamples = mkOption {
